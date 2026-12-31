@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Small Business Tycoon V4</title>
+<style>
+:root{--bg:#0b1220;--panel:#141f32;--panel2:#1b2940;--line:#2a3a54;--text:#edf3fb;--muted:#9aabc2;--accent:#65d6ad;--blue:#79a9ff;--gold:#f5c76a;--red:#ff8181}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172840 0,#0b1220 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 13px;color:var(--text);background:#22324b;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:var(--accent);color:#082017;border-color:transparent;font-weight:800}button.blue{background:#244675;border-color:#315c91}button.gold{background:#59451f;border-color:#80632d;color:#ffe4a7}button.danger{background:#4c2931;border-color:#75404b}button.small{padding:7px 9px;font-size:13px}
+.wrap{max-width:1050px;margin:auto;padding:18px 14px 40px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}.brand{font-weight:900;font-size:21px;letter-spacing:-.5px}.brand span{color:var(--accent)}.daypill{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:30px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px}.stat,.panel,.business{background:linear-gradient(145deg,var(--panel),#111b2b);border:1px solid var(--line);border-radius:16px}.stat{padding:12px}.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}.stat .v{font-size:19px;font-weight:850;margin-top:3px}.stat .sub{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px}.panel{padding:15px;margin-bottom:12px}.panel h2{font-size:16px;margin:0 0 10px}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 11px;scrollbar-width:none}.tabs button{white-space:nowrap;font-size:13px}.tabs button.active{background:var(--accent);color:#092018;border-color:transparent;font-weight:800}
+.business-list{display:grid;gap:9px}.business{padding:12px;background:var(--panel2)}.bhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.bname{font-weight:800}.tag{font-size:10px;padding:3px 7px;border-radius:20px;background:#253a50;color:#bcd5ef;white-space:nowrap}.bar{height:7px;border-radius:8px;background:#0b1422;overflow:hidden;margin:8px 0}.bar>i{display:block;height:100%;background:var(--accent);border-radius:8px}.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.actions button{flex:1 1 auto}.metricrow{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}.notice{border-left:3px solid var(--gold);padding:9px 11px;background:#2a261d;border-radius:8px;color:#f5dfb2;font-size:13px;margin:8px 0}.good{color:var(--accent)}.bad{color:var(--red)}.goldtext{color:var(--gold)}.section{display:none}.section.active{display:block}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.log{max-height:220px;overflow:auto;display:grid;gap:7px}.logitem{font-size:12px;padding:8px 9px;border-radius:9px;background:#101a2a;color:#c2d0e2}.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.footer{font-size:11px;color:var(--muted);text-align:center;margin-top:18px}
+input{width:100%;background:#0d1726;color:var(--text);border:1px solid var(--line);padding:11px;border-radius:10px;font:inherit}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.brand{font-size:19px}.stat .v{font-size:18px}.wrap{padding:13px 10px 30px}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div><div class="brand">SMALL BUSINESS <span>TYCOON</span></div><div class="tiny">V4 · Build a company from the ground up</div></div><div class="daypill" id="dayLabel">DAY 1</div></header>
+ <div class="stats">
+  <div class="stat"><div class="k">Cash</div><div class="v" id="cash">₹0</div><div class="sub" id="cashSub">Available funds</div></div>
+  <div class="stat"><div class="k">Daily profit</div><div class="v" id="profit">₹0</div><div class="sub">Estimated after costs</div></div>
+  <div class="stat"><div class="k">Company value</div><div class="v" id="worth">₹0</div><div class="sub">Cash + assets − debt</div></div>
+  <div class="stat"><div class="k">Reputation</div><div class="v" id="rep">50/100</div><div class="sub" id="marketMood">Market: Normal</div></div>
+ </div>
+ <nav class="tabs">
+  <button class="active" data-tab="overview">Overview</button><button data-tab="businesses">Businesses</button><button data-tab="staff">Staff & upgrades</button><button data-tab="finance">Finance</button><button data-tab="reports">Reports</button>
+ </nav>
+ <div class="grid">
+  <main>
+   <section class="section active" id="overview">
+    <div class="panel"><h2>Company dashboard</h2><p class="muted" id="welcome">Your first business is waiting. Make careful decisions and grow steadily.</p><div class="notice" id="eventBox">Market update: demand is stable today.</div><div class="row"><button class="primary" id="nextDay">End day →</button><button id="quickAd">Run company-wide campaign</button></div><p class="tiny">Ending a day collects revenue, pays wages and operating costs, and advances the market.</p></div>
+    <div class="panel"><h2>Business performance</h2><div id="overviewBusinesses" class="business-list"></div></div>
+    <div class="panel"><h2>Recent activity</h2><div class="log" id="activity"></div></div>
+   </section>
+   <section class="section" id="businesses">
+    <div class="panel"><h2>Business portfolio</h2><p class="tiny">Each business earns revenue every day. Improve quality, hire staff and expand when cash flow allows.</p><div class="business-list" id="businessList"></div></div>
+    <div class="panel"><h2>Open a new business</h2><div id="newBusinessList" class="business-list"></div></div>
+   </section>
+   <section class="section" id="staff">
+    <div class="panel"><h2>Team management</h2><p class="muted">Employees improve capacity and service quality, but wages are paid every day.</p><div id="staffList" class="business-list"></div></div>
+    <div class="panel"><h2>Company upgrades</h2><div id="upgradeList" class="business-list"></div></div>
+   </section>
+   <section class="section" id="finance">
+    <div class="panel"><h2>Finance centre</h2><div id="financeSummary"></div><div class="notice">Loans provide cash now but create debt and daily interest. Borrow only when you have a repayment plan.</div><div class="row"><button class="blue" id="loanBtn">Take ₹5,000 loan</button><button id="repayBtn">Repay ₹2,000</button></div></div>
+    <div class="panel"><h2>Property investment</h2><p class="tiny">Property adds asset value and a small daily income. It is expensive and does not guarantee quick returns.</p><div id="propertyList" class="business-list"></div></div>
+   </section>
+   <section class="section" id="reports">
+    <div class="panel"><h2>Financial report</h2><div id="report"></div></div>
+    <div class="panel"><h2>Milestones</h2><div id="milestones"></div></div>
+   </section>
+  </main>
+  <aside>
+   <div class="panel"><h2>CEO objectives</h2><div id="objectives"></div></div>
+   <div class="panel"><h2>Market conditions</h2><div id="marketInfo"></div></div>
+   <div class="panel"><h2>Save game</h2><p class="tiny">Progress is saved on this device in your browser. Use the same browser to continue.</p><div class="row"><button id="saveBtn">Save now</button><button class="danger" id="resetBtn">New game</button></div><p class="tiny" id="saveStatus">Auto-save is on.</p></div>
+  </aside>
+ </div>
+ <div class="footer">Single-file HTML game · Works in a modern mobile browser · No external libraries</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const defs=[
+ {id:'cafe',name:'Corner Café',type:'Food & drink',cost:0,base:850,expense:360,staff:1,desc:'A reliable neighbourhood café.'},
+ {id:'store',name:'Retail Store',type:'Retail',cost:6500,base:1250,expense:560,staff:1,desc:'Sell everyday products and essentials.'},
+ {id:'studio',name:'Design Studio',type:'Creative services',cost:10500,base:1850,expense:700,staff:1,desc:'Provide design services to local clients.'},
+ {id:'tech',name:'Tech Workshop',type:'Technology',cost:18000,base:2900,expense:1150,staff:2,desc:'Repair and maintain devices.'},
+ {id:'hotel',name:'Boutique Hotel',type:'Hospitality',cost:35000,base:5100,expense:2500,staff:4,desc:'A larger operation with higher running costs.'}
+];
+const staffDefs=[
+ {id:'worker',name:'General employee',cost:900,wage:110,desc:'Adds 12% operating capacity per employee.'},
+ {id:'manager',name:'Operations manager',cost:2600,wage:240,desc:'Improves all business efficiency by 8%.'},
+ {id:'marketer',name:'Marketing specialist',cost:2200,wage:190,desc:'Improves campaign effectiveness.'}
+];
+const upgradeDefs=[
+ {id:'quality',name:'Better quality',cost:3500,desc:'Raises revenue by 10% per level.'},
+ {id:'systems',name:'Smart systems',cost:5000,desc:'Reduces operating costs by 7% per level.'},
+ {id:'brand',name:'Brand building',cost:4200,desc:'Improves reputation and demand.'}
+];
+const initial=()=>({day:1,cash:12000,debt:0,rep:50,market:1,marketName:'Normal',businesses:[{id:'cafe',level:1,employees:1}],staff:{worker:0,manager:0,marketer:0},upgrades:{quality:0,systems:0,brand:0},properties:[],lastRevenue:0,lastCosts:0,totalEarned:0,totalSpent:0,log:['Day 1: You opened Corner Café. Your business journey begins.'],event:'Market update: demand is stable today.',campaigns:0});
+let s=load()||initial();
+function load(){try{const x=localStorage.getItem('sbt_v4_save');return x?JSON.parse(x):null}catch(e){return null}}
+function save(){try{localStorage.setItem('sbt_v4_save',JSON.stringify(s));$('saveStatus').textContent='Saved on this device.'}catch(e){$('saveStatus').textContent='Could not save. Browser storage may be disabled.'}}
+function addLog(t){s.log.unshift('Day '+s.day+': '+t);s.log=s.log.slice(0,30)}
+function def(id){return defs.find(x=>x.id===id)}
+function businessStats(b){let d=def(b.id),emp=b.employees||0;let rev=d.base*(1+(b.level-1)*.17)*(1+s.upgrades.quality*.1)*(1+s.staff.marketer*.025)*(1+s.staff.manager*.08)*(1+s.rep/250)*s.market;rev*=1+Math.min(emp,8)*.12;let cost=d.expense*(1+(b.level-1)*.13)*(1-s.upgrades.systems*.07)+emp*staffDefs[0].wage;return {rev,cost,profit:rev-cost}}
+function totals(){let rev=0,cost=0; s.businesses.forEach(b=>{let x=businessStats(b);rev+=x.rev;cost+=x.cost});cost+=s.staff.manager*staffDefs[1].wage+s.staff.marketer*staffDefs[2].wage;let propertyIncome=s.properties.length*260;rev+=propertyIncome;cost+=s.debt*.012;return {rev,cost,profit:rev-cost,propertyIncome}}
+function worth(){return s.cash+s.businesses.reduce((a,b)=>a+def(b.id).cost*.55*b.level,0)+s.properties.length*9000-s.debt}
+function buyBusiness(id){let d=def(id);if(s.businesses.some(b=>b.id===id)||s.cash<d.cost)return;s.cash-=d.cost;s.totalSpent+=d.cost;s.businesses.push({id,level:1,employees:d.staff});addLog('Opened '+d.name+'.');render()}
+function upgradeBusiness(id){let b=s.businesses.find(x=>x.id===id),d=def(id),cost=Math.round(d.cost*.42*b.level+1800);if(s.cash<cost)return;s.cash-=cost;s.totalSpent+=cost;b.level++;addLog('Upgraded '+d.name+' to level '+b.level+'.');render()}
+function hire(id){let d=staffDefs.find(x=>x.id===id);if(s.cash<d.cost)return;s.cash-=d.cost;s.totalSpent+=d.cost;s.staff[id]++;addLog('Hired '+d.name+'.');render()}
+function upgrade(id){let d=upgradeDefs.find(x=>x.id===id),level=s.upgrades[id],cost=Math.round(d.cost*(1+level*.85));if(s.cash<cost)return;s.cash-=cost;s.totalSpent+=cost;s.upgrades[id]++;if(id==='brand')s.rep=Math.min(100,s.rep+4);addLog(d.name+' upgraded to level '+s.upgrades[id]+'.');render()}
+function campaign(){let cost=1200;if(s.cash<cost)return;s.cash-=cost;s.totalSpent+=cost;s.rep=Math.min(100,s.rep+2);s.campaigns++;s.market=Math.min(1.5,s.market+.035);addLog('Ran a marketing campaign. Demand and reputation improved.');render()}
+function nextDay(){let t=totals();s.lastRevenue=t.rev;s.lastCosts=t.cost;s.cash+=t.profit;s.totalEarned+=Math.max(0,t.rev);s.totalSpent+=t.cost;s.day++;s.rep=Math.max(10,Math.min(100,s.rep+(t.profit>0?1:-2)));let events=[['Busy weekend: customer demand increased.',1.16,'Busy'],['Quiet market: customer demand dipped.',.88,'Slow'],['Local festival boosted sales.',1.25,'Festival'],['Supplier prices increased slightly.',.94,'Cost pressure'],['Market conditions are stable.',1,'Normal'],['Positive local buzz improved demand.',1.1,'Positive buzz']];let e=events[Math.floor(Math.random()*events.length)];s.market=e[1];s.marketName=e[2];s.event='Market update: '+e[0];if(s.debt>0){let interest=Math.ceil(s.debt*.012);s.cash-=interest;s.totalSpent+=interest}if(s.cash<0){s.rep=Math.max(10,s.rep-3);s.event+=' Cash is negative; consider reducing costs or repaying debt.'}addLog('Daily results: '+fmt(t.rev)+' revenue, '+fmt(t.cost)+' costs, '+fmt(t.profit)+' net.');save();render()}
+function loan(){if(s.debt>0)return;s.cash+=5000;s.debt+=5000;addLog('Took a ₹5,000 business loan.');render()}
+function repay(){let amount=Math.min(2000,s.debt,s.cash);if(amount<=0)return;s.cash-=amount;s.debt-=amount;s.totalSpent+=amount;addLog('Repaid '+fmt(amount)+' of the loan.');render()}
+function property(){let cost=12000;if(s.cash<cost)return;s.cash-=cost;s.totalSpent+=cost;s.properties.push({id:s.properties.length+1});addLog('Purchased a small commercial property.');render()}
+function render(){
+ $('dayLabel').textContent='DAY '+s.day;$('cash').textContent=fmt(s.cash);$('cashSub').textContent=s.debt?('Debt: '+fmt(s.debt)):'No outstanding debt';let t=totals();$('profit').textContent=fmt(t.profit);$('profit').className='v '+(t.profit>=0?'good':'bad');$('worth').textContent=fmt(worth());$('rep').textContent=s.rep+'/100';$('marketMood').textContent='Market: '+s.marketName;$('eventBox').textContent=s.event;
+ $('welcome').textContent='You own '+s.businesses.length+' business'+(s.businesses.length===1?'':'es')+'. Your estimated daily net result is '+fmt(t.profit)+'.';
+ const cards=s.businesses.map(b=>{let d=def(b.id),x=businessStats(b);return `<div class="business"><div class="bhead"><div><div class="bname">${d.name} <span class="tag">Level ${b.level}</span></div><div class="tiny">${d.type} · ${b.employees} employees</div></div><div class="${x.profit>=0?'good':'bad'}"><b>${fmt(x.profit)}</b><div class="tiny">daily net</div></div></div><div class="bar"><i style="width:${Math.max(5,Math.min(100,s.rep))}%"></i></div><div class="metricrow"><span>Revenue ${fmt(x.rev)}</span><span>Costs ${fmt(x.cost)}</span></div><div class="actions"><button class="small" onclick="game.upgradeBusiness('${b.id}')">Upgrade · ${fmt(Math.round(d.cost*.42*b.level+1800))}</button><button class="small" onclick="game.addEmployee('${b.id}')">Add employee · ₹900</button></div></div>`}).join('');
+ $('overviewBusinesses').innerHTML=cards;$('businessList').innerHTML=cards;
+ $('newBusinessList').innerHTML=defs.filter(d=>!s.businesses.some(b=>b.id===d.id)).map(d=>`<div class="business"><div class="bhead"><div><b>${d.name}</b><div class="tiny">${d.desc}</div></div><span class="tag">${fmt(d.cost)}</span></div><div class="metricrow"><span>Expected starting revenue ${fmt(d.base)}</span><span>Operating cost ${fmt(d.expense)}</span></div><div class="actions"><button class="primary small" ${s.cash<d.cost?'disabled':''} onclick="game.buyBusiness('${d.id}')">Open business</button></div></div>`).join('')||'<div class="empty">You own every available business.</div>';
+ $('staffList').innerHTML=staffDefs.map(d=>`<div class="business"><div class="bhead"><div><b>${d.name}</b><div class="tiny">${d.desc}</div></div><span class="tag">Owned: ${s.staff[d.id]}</span></div><div class="metricrow"><span>Hire cost ${fmt(d.cost)}</span><span>Daily wage ${fmt(d.wage)}</span></div><div class="actions"><button class="small" ${s.cash<d.cost?'disabled':''} onclick="game.hire('${d.id}')">Hire</button></div></div>`).join('');
+ $('upgradeList').innerHTML=upgradeDefs.map(d=>{let l=s.upgrades[d.id],c=Math.round(d.cost*(1+l*.85));return `<div class="business"><div class="bhead"><div><b>${d.name}</b><div class="tiny">${d.desc}</div></div><span class="tag">Level ${l}</span></div><div class="actions"><button class="small" ${s.cash<c?'disabled':''} onclick="game.upgrade('${d.id}')">Upgrade · ${fmt(c)}</button></div></div>`}).join('');
+ $('financeSummary').innerHTML=`<div class="metricrow"><span>Cash available</span><b>${fmt(s.cash)}</b></div><div class="metricrow"><span>Outstanding debt</span><b>${fmt(s.debt)}</b></div><div class="metricrow"><span>Daily interest estimate</span><b>${fmt(s.debt*.012)}</b></div><div class="metricrow"><span>Asset estimate</span><b>${fmt(worth()-s.cash+s.debt)}</b></div>`;
+ $('loanBtn').disabled=s.debt>0;$('repayBtn').disabled=s.debt<=0||s.cash<=0;
+ $('propertyList').innerHTML=`<div class="business"><div class="bhead"><div><b>Small commercial property</b><div class="tiny">Adds ₹260 daily income and ₹9,000 to estimated assets.</div></div><span class="tag">${s.properties.length} owned</span></div><div class="actions"><button class="small" ${s.cash<12000?'disabled':''} onclick="game.property()">Buy property · ₹12,000</button></div></div>`;
+ $('report').innerHTML=`<div class="metricrow"><span>Last day revenue</span><b>${fmt(s.lastRevenue)}</b></div><div class="metricrow"><span>Last day costs</span><b>${fmt(s.lastCosts)}</b></div><div class="metricrow"><span>Current daily revenue</span><b>${fmt(t.rev)}</b></div><div class="metricrow"><span>Current daily costs</span><b>${fmt(t.cost)}</b></div><div class="metricrow"><span>Current estimated net</span><b class="${t.profit>=0?'good':'bad'}">${fmt(t.profit)}</b></div><div class="metricrow"><span>Total revenue collected</span><b>${fmt(s.totalEarned)}</b></div><div class="metricrow"><span>Total spending</span><b>${fmt(s.totalSpent)}</b></div><div class="metricrow"><span>Estimated company value</span><b>${fmt(worth())}</b></div>`;
+ $('milestones').innerHTML=[['First expansion',s.businesses.length>=2],['Three businesses',s.businesses.length>=3],['Reputation 75+',s.rep>=75],['₹50,000 company value',worth()>=50000],['Debt-free operator',s.debt===0&&s.day>1],['Five-day survival',s.day>=5]].map(([n,ok])=>`<div class="metricrow"><span>${n}</span><b class="${ok?'good':'muted'}">${ok?'✓ Complete':'Not yet'}</b></div>`).join('');
+ $('objectives').innerHTML=`<p class="tiny">Build a stable company, then expand.</p><div class="metricrow"><span>Own 2 businesses</span><b>${Math.min(2,s.businesses.length)}/2</b></div><div class="bar"><i style="width:${Math.min(100,s.businesses.length/2*100)}%"></i></div><div class="metricrow"><span>Reach ₹50,000 value</span><b>${fmt(worth())}</b></div><div class="bar"><i style="width:${Math.min(100,worth()/50000*100)}%"></i></div><div class="metricrow"><span>Reputation target</span><b>${s.rep}/75</b></div>`;
+ $('marketInfo').innerHTML=`<div class="metricrow"><span>Demand multiplier</span><b>${s.market.toFixed(2)}×</b></div><div class="metricrow"><span>Market condition</span><b>${s.marketName}</b></div><div class="metricrow"><span>Campaigns run</span><b>${s.campaigns}</b></div><div class="tiny" style="margin-top:8px">Demand changes daily. A campaign costs ₹1,200 and gives a small demand and reputation boost.</div>`;
+ $('activity').innerHTML=s.log.map(x=>`<div class="logitem">${x}</div>`).join('');
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+$('nextDay').onclick=nextDay;$('quickAd').onclick=()=>{if(s.cash<1200){alert('Not enough cash for a campaign.');return}campaign()};$('loanBtn').onclick=loan;$('repayBtn').onclick=repay;$('saveBtn').onclick=save;
+$('resetBtn').onclick=()=>{if(confirm('Start a new game? Your current saved progress will be replaced.')){s=initial();save();render()}};
+const game={buyBusiness,upgradeBusiness,hire,upgrade,property,addEmployee(id){let b=s.businesses.find(x=>x.id===id);if(s.cash<900)return;s.cash-=900;s.totalSpent+=900;b.employees++;addLog('Added an employee at '+def(id).name+'.');render()}};
+window.game=game;render();setInterval(save,30000);
+})();
+</script>
+</body>
+</html>
